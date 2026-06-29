@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科瓦雷以东 - 边境旅途名册</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 艾伯伦《科瓦雷以东》主题配色：龙晶幽蓝、蚀刻黄铜、凯伯橙、锻铁黑 */
+            --eb-blue: #00e5ff;          /* 闪电铁路魔能 / 龙晶幽蓝 */
+            --eb-amber: #f97316;         /* 凯伯龙晶橙 */
+            --eb-brass: #cca43b;         /* 蚀刻黄铜 */
+            --eb-rust: #854d0e;          /* 铁锈深褐 */
+            --bg-dark: #120f0d;          /* 羊皮纸炭烧褐 */
+            --border-steel: #3f3931;     /* 锻铁边框 */
+            --text-light: #e7dfd5;       /* 温暖纸质白 */
+            --text-muted: #a19181;       /* 灰旧纸面字 */
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(18, 15, 13, 0.95); }
+        ::-webkit-scrollbar-thumb { background: var(--border-steel); border-radius: 4px; border: 2px solid var(--bg-dark); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--eb-brass); }
+
+        /* 动画关键帧 */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { text-shadow: 0 0 5px var(--eb-blue); } 50% { text-shadow: 0 0 15px var(--eb-blue), 0 0 5px #fff; } 100% { text-shadow: 0 0 5px var(--eb-blue); } }
+        @keyframes statusPulse { 0% { opacity: 0.7; } 50% { opacity: 1; text-shadow: 0 0 8px var(--eb-amber); } 100% { opacity: 0.7; } }
+        
+        @keyframes urgentPulse {
+            0% { transform: scale(1); box-shadow: 0 0 10px var(--eb-amber); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px var(--eb-amber), 0 0 10px var(--eb-rust); }
+            100% { transform: scale(1); box-shadow: 0 0 10px var(--eb-amber); }
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Noto Serif SC', 'EB Garamond', serif;
+            margin: 0; padding: 0 20px 40px 20px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(18, 15, 13, 0.35), rgba(5, 5, 5, 0.96)),
+                url('https://i.ibb.co/KxTpKXPT/66adddd451118cca1823f2582f9ed656-720.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.60;
+            z-index: -1;
+        }
+
+        h1 {
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            color: var(--eb-brass);
+            letter-spacing: 6px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8), 0 0 15px rgba(217, 119, 6, 0.3);
+            margin: 30px 0 5px 0;
+            animation: pulseGlow 4s infinite ease-in-out;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 0.85em;
+            color: var(--text-muted);
+            letter-spacing: 4px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .subtitle::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 25%; width: 50%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--eb-brass), transparent);
+        }
+
+        /* --- 悬浮控制面板 --- */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(18, 15, 13, 0.96);
+            backdrop-filter: blur(10px);
+            padding: 12px 10px; 
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--eb-rust);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        #status { 
+            font-size: 0.82em; 
+            color: var(--eb-blue); 
+            margin-bottom: 12px; 
+            height: 1.2em; 
+            text-shadow: 1px 1px 2px #000; 
+            animation: statusPulse 2s infinite; 
+            letter-spacing: 1px;
+        }
+
+        .controls { 
+            display: flex; 
+            gap: 12px; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        .btn {
+            background: linear-gradient(180deg, rgba(40, 32, 26, 0.95) 0%, rgba(26, 21, 17, 0.95) 1005) 100%;
+            color: var(--text-muted); 
+            border: 1px solid var(--border-steel);
+            padding: 8px 18px; cursor: pointer; font-family: 'Noto Serif SC', serif; font-size: 0.85em;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 5px rgba(0,0,0,0.5);
+            height: 36px; display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 4px;
+            text-shadow: 0 1px 2px #000;
+            letter-spacing: 1px;
+        }
+        .btn:hover { 
+            background: linear-gradient(180deg, var(--eb-brass) 0%, #a17820 100%);
+            color: #000; 
+            border-color: var(--eb-brass);
+            transform: translateY(-2px); 
+            box-shadow: 0 5px 15px rgba(204, 164, 59, 0.35); 
+            text-shadow: none;
+        }
+        
+        .btn-sync { border-color: var(--eb-blue); color: var(--eb-blue); }
+        .btn-sync:hover { 
+            background: linear-gradient(180deg, var(--eb-blue) 0%, #008ba3 100%);
+            color: #000; 
+            box-shadow: 0 0 15px var(--eb-blue); 
+            text-shadow: none;
+        }
+        
+        .btn-unsaved {
+            background: linear-gradient(180deg, rgba(133, 77, 14, 0.95) 0%, rgba(85, 48, 8, 0.95) 100%) !important;
+            border-color: var(--eb-amber) !important;
+            color: #fff !important;
+            animation: urgentPulse 2s infinite ease-in-out !important;
+        }
+
+        .admin-controls { display: none; gap: 12px; align-items: center; }
+        body.editing-active .admin-controls { display: flex; flex-wrap: wrap; justify-content: center; }
+        
+        .separator { width: 1px; height: 25px; background: rgba(255,255,255,0.1); margin: 0 5px; }
+
+        .btn-toggle-edit { border-color: #555; color: #777; }
+        body.editing-active .btn-toggle-edit { border-color: var(--eb-amber); color: var(--eb-amber); background: rgba(249, 115, 22, 0.1); }
+
+        /* 表格样式 */
+        .table-container {
+            width: 100%; max-width: 1100px;
+            background: rgba(22, 18, 15, 0.94); 
+            border: 2px solid var(--border-steel);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            border-radius: 8px;
+            margin-top: 10px;
+            position: relative;
+            
+            /* 重塑为容器内滚布局，物理裁剪溢出数据，完美解决 Windows 粘性定位 bug */
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        
+        thead { 
+            background: var(--eb-rust); 
+            font-family: 'Cinzel', 'Noto Serif SC', serif; 
+            font-size: 0.95em; 
+            position: sticky; 
+            top: 0; /* 贴紧容器顶部 */
+            z-index: 100; /* 调高图层高度，确保绝对遮盖滚动数据 */
+            box-shadow: 0 3px 12px rgba(0,0,0,0.6);
+        } 
+
+        /* 铆钉固定于粘性表头最上方的两端，不再随滚动条偏移 */
+        thead::before, thead::after {
+            content: "•";
+            position: absolute;
+            color: var(--eb-brass);
+            font-size: 16px;
+            opacity: 0.5;
+            text-shadow: 0 1px 2px #000;
+            z-index: 101;
+            pointer-events: none;
+        }
+        thead::before { top: 14px; left: 12px; }
+        thead::after { top: 14px; right: 12px; }
+
+        th { padding: 14px 12px; color: #fff; text-align: left; border-bottom: 2px solid var(--eb-brass); letter-spacing: 1px; }
+        
+        tr { 
+            animation: fadeIn 0.4s ease-out forwards; 
+            border-left: 3px solid transparent; 
+            transition: all 0.2s ease;
+        }
+        tr:nth-child(even) { background: rgba(255, 255, 255, 0.012); }
+        tr:hover { 
+            background: rgba(0, 229, 255, 0.03); 
+            border-left: 3px solid var(--eb-blue); 
+        }
+        td { padding: 14px 12px; border-bottom: 1px solid rgba(63, 57, 49, 0.35); font-size: 0.95em; color: var(--text-light); }
+        
+        .name-cell { font-family: 'Cinzel', 'Noto Serif SC', serif; color: #fff !important; font-weight: bold; letter-spacing: 1px;}
+        .role-cell { color: var(--eb-blue) !important; font-style: italic; }
+        .goal-cell { color: var(--eb-amber) !important; }
+
+        body.editing-active [contenteditable="true"]:focus { 
+            outline: none; 
+            border-bottom: 1px solid var(--eb-blue); 
+            background: rgba(0, 229, 255, 0.05); 
+        }
+
+        .action-col { display: none; }
+        body.editing-active .action-col { display: table-cell; }
+
+        .portrait-cell img {
+            width: 55px; height: 55px; object-fit: cover;
+            border: 2px solid var(--eb-brass); 
+            cursor: zoom-in;
+            background: #000; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+        .portrait-cell img:hover { 
+            transform: scale(1.18) rotate(1deg); 
+            border-color: var(--eb-blue); 
+            box-shadow: 0 0 12px var(--eb-blue);
+            z-index: 20; position: relative; 
+        }
+
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 80px; }
+        .action-btn {
+            background: rgba(30, 24, 20, 0.7); border: 1px solid var(--border-steel); color: var(--text-muted);
+            height: 24px; font-size: 11px; cursor: pointer; display: flex; justify-content: center; align-items: center; border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .action-btn:hover { background: var(--eb-brass); color: #000; border-color: var(--eb-brass); }
+        .btn-danger:hover { background: var(--eb-amber); color: #fff; border-color: var(--eb-amber); }
+
+        /* 模态框 */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 8, 7, 0.92); z-index: 2000; justify-content: center; align-items: center;
+            backdrop-filter: blur(8px);
+        }
+        #zoomModal img { max-width: 80%; max-height: 80%; border: 3px solid var(--eb-blue); border-radius: 8px; box-shadow: 0 0 30px rgba(0, 229, 255, 0.4); }
+        
+        .upload-panel { background: var(--bg-dark); border: 2px solid var(--eb-rust); padding: 30px; width: 400px; text-align: center; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
+        .upload-area { border: 1px dashed var(--text-muted); padding: 20px; margin: 15px 0; color: var(--text-muted); cursor: pointer; transition: 0.3s; }
+        .upload-area:hover { border-color: var(--eb-blue); color: var(--eb-blue); background: rgba(0, 229, 255, 0.03); }
+        .url-input { width: 90%; padding: 8px; background: #1a1512; border: 1px solid var(--border-steel); color: #fff; margin-bottom: 10px; font-family: inherit;}
+        .url-input:focus { outline: none; border-color: var(--eb-blue); box-shadow: 0 0 8px rgba(0, 229, 255, 0.4); }
+
+        /* 名词记录弹窗专有样式 */
+        .noun-panel { width: 600px; max-width: 90vw; }
+        .noun-textarea {
+            width: 100%; height: 350px; background: #1a1512; color: var(--text-light);
+            border: 1px solid var(--border-steel); padding: 12px; font-family: 'Noto Serif SC', serif;
+            font-size: 1.05em; line-height: 1.6; resize: none; margin-bottom: 15px; border-radius: 4px;
+        }
+        .noun-textarea:focus { outline: none; border-color: var(--eb-blue); }
+    </style>
+</head>
+<body>
+
+    <h1>科瓦雷以东</h1>
+    <div class="subtitle">—— 艾伯伦边境纪行与机密名册 ——</div>
+
+    <!-- 悬浮控制栏 -->
+    <div class="sticky-header">
+        <div id="status">闪电铁路正在高速行驶，防范奥拉斯克的密探监测...</div>
+
+        <div class="controls">
+            <button class="btn btn-toggle-edit" onclick="toggleEditMode()" id="editToggleBtn">✎ 撰写情报</button>
+            <button class="btn" onclick="loadFromCloud()">↻ 同步</button>
+            <button class="btn" onclick="exportJSON()">⬇ 下载备份</button>
+
+            <div class="admin-controls">
+                <div class="separator"></div>
+                <button class="btn" onclick="openNounModal()">📖 专有名词</button>
+                <button class="btn" onclick="addNewRow()">+ 录入新目标</button>
+                <button class="btn btn-sync" id="save-btn" onclick="saveToCloud()">● 封存入库</button>
+                <button class="btn" onclick="document.getElementById('importFile').click()">⬆ 本地覆盖</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importJSON(this)">
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th width="70">画像</th>
+                    <th width="140">姓名</th>
+                    <th width="160">身份</th>
+                    <th width="200">目的</th>
+                    <th>情报备注</th>
+                    <th width="100" class="action-col">操作</th>
+                </tr>
+            </thead>
+            <tbody id="npcBody"></tbody>
+        </table>
+    </div>
+    <div id="bottom-anchor"></div>
+
+    <!-- 缩放模态框 -->
+    <div id="zoomModal" class="modal-overlay" onclick="this.style.display='none'">
+        <img id="modalImg" src="">
+    </div>
+
+    <!-- 上传模态框 -->
+    <div id="uploadModal" class="modal-overlay">
+        <div class="upload-panel">
+            <h3 style="color:var(--eb-brass); font-family:'Cinzel', serif;">附加目标画像</h3>
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">点击选择文件，或直接在此按 Ctrl+V 粘贴</div>
+            <input type="text" id="urlInput" class="url-input" placeholder="输入外部画像链接 (URL)，或直接 Ctrl+V...">
+            <div style="display:flex; justify-content: center; gap:10px;">
+                <button class="btn" style="border-color:var(--eb-amber); color:var(--eb-amber);" onclick="submitUrl()">确认附加</button>
+                <button class="btn" style="border-color:#555; color:#777;" onclick="closeUploadModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 名词记录模态框 -->
+    <div id="nounModal" class="modal-overlay">
+        <div class="upload-panel noun-panel">
+            <h3 style="color:var(--eb-brass); font-family:'Cinzel', serif;">《科瓦雷以东》战地术语表</h3>
+            <textarea id="nounTextarea" class="noun-textarea" placeholder="在此记录龙纹家族动向、闪电铁路时刻表、夸巴拉古代神庙坐标或边境传闻..."></textarea>
+            <div style="display:flex; justify-content: center; gap:10px;">
+                <button class="btn" style="border-color:var(--eb-amber); color:var(--eb-amber);" onclick="saveNounRecords()">更新记录</button>
+                <button class="btn" style="border-color:#555; color:#777;" onclick="closeNounModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" style="display:none" accept="image/*">
+
+    <script>
+        // ======= 艾伯伦：科瓦雷以东 API 密钥配置 =======
+        const BIN_ID = '6a3de371da38895dfe009310';
+        const API_KEY = '$2a$10$Ss3maO0NGL4GxjDYMVlnb.CVXBNgfyoeJn3lRg22t2cZqobIxGGQe';
+        const IMG_BB_KEY = '192ec7a9ecdec9b51ffed683da3842dc'; 
+        const ACCESS_PASSWORD = '781674'; 
+        // ===============================================
+
+        let npcData = [];
+        let nounRecords = ""; 
+        let isEditMode = false;
+        let hasUnsavedChanges = false;
+        let currentEditingIndex = -1;
+
+        window.onload = loadFromCloud;
+
+        // 全局粘贴事件监听优化
+        document.addEventListener('paste', function(e) {
+            // 1. 如果正在编辑表格内文字，仅允许粘贴纯文本
+            if (e.target.getAttribute('contenteditable')) {
+                e.preventDefault();
+                const text = (e.originalEvent || e).clipboardData.getData('text/plain');
+                document.execCommand('insertText', false, text);
+                return;
+            }
+
+            // 2. 如果当前打开了“换图”弹窗，接管粘贴行为
+            if (document.getElementById('uploadModal').style.display === 'flex') {
+                const clipboardData = e.clipboardData || e.originalEvent.clipboardData;
+                
+                // 优先检测是否粘贴了图片文件（如直接截图粘贴）
+                if (clipboardData.items) {
+                    for (let item of clipboardData.items) {
+                        if (item.type.indexOf("image") !== -1) {
+                            e.preventDefault(); // 阻止默认粘贴到input中
+                            uploadFile(item.getAsFile());
+                            return; // 图片处理中，直接返回
+                        }
+                    }
+                }
+                
+                // 如果没有图片文件，检测是否粘贴了文本（如图片URL）
+                const pastedText = clipboardData.getData('text/plain');
+                if (pastedText && /^https?:\/\//i.test(pastedText.trim())) {
+                    e.preventDefault();
+                    document.getElementById('urlInput').value = pastedText.trim();
+                    submitUrl(); // 识别到链接，无需点击自动提交更换
+                }
+            }
+        });
+
+        window.onbeforeunload = function(e) {
+            if (hasUnsavedChanges) return '未保存的档案修改将会永久丢失，确认离开？';
+        };
+
+        function setUnsavedState(isDirty) {
+            hasUnsavedChanges = isDirty;
+            const saveBtn = document.getElementById('save-btn');
+            if (isDirty) {
+                saveBtn.classList.add('btn-unsaved');
+                saveBtn.innerHTML = "⚠ 档案未封存";
+                document.title = "* 未保存 - 科瓦雷以东情报册";
+            } else {
+                saveBtn.classList.remove('btn-unsaved');
+                saveBtn.innerHTML = "● 封存入库";
+                document.title = "科瓦雷以东 - 边境旅途名册";
+            }
+        }
+
+        function toggleEditMode() {
+            if (!isEditMode) {
+                if (prompt("为防止龙纹家族与安全机构窥探，请输入魔能密码:") === ACCESS_PASSWORD) {
+                    isEditMode = true;
+                    document.body.classList.add('editing-active');
+                    document.getElementById('editToggleBtn').innerHTML = "👁 查阅模式";
+                    showStatus("已进入终端情报写入模式。");
+                } else {
+                    alert("验证失败：无关人员请勿触碰此魔能终端！");
+                }
+            } else {
+                isEditMode = false;
+                document.body.classList.remove('editing-active');
+                document.getElementById('editToggleBtn').innerHTML = "✎ 撰写情报";
+            }
+            renderTable();
+        }
+
+        async function loadFromCloud() {
+            showStatus("正在连接欧瑞恩闪电铁路信息节点获取情报...");
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': API_KEY, 'X-Bin-Meta': false }
+                });
+                const data = await res.json();
+                
+                if (data.npcs) {
+                    npcData = data.npcs;
+                    nounRecords = data.nouns || "";
+                } else {
+                    npcData = data;
+                    nounRecords = "";
+                }
+                
+                renderTable();
+                setUnsavedState(false);
+                showStatus("情报同步完毕。祝您在科瓦雷东部旅途愉快！");
+            } catch (err) { showStatus("魔能通讯被拦截，同步失败。"); }
+        }
+
+        async function saveToCloud() {
+            if (prompt("确认将机密档案写入龙晶存储器？(输入魔能密码):") !== ACCESS_PASSWORD) return;
+            showStatus("正在注入魔能，数据加密传输中...");
+            
+            const payload = { npcs: npcData, nouns: nounRecords };
+
+            try {
+                await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+                    body: JSON.stringify(payload)
+                });
+                setUnsavedState(false);
+                showStatus("档案已成功封入龙晶安全箱。");
+            } catch (err) { showStatus("写入受到未知力场干扰，封存失败。"); }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("npcBody");
+            tbody.innerHTML = '';
+            const editableAttr = isEditMode ? 'contenteditable="true"' : '';
+
+            npcData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="portrait-cell"><img src="${item.img}" onerror="this.src='https://via.placeholder.com/55?text=?'" onclick="zoomImg(this.src)"></td>
+                    <td ${editableAttr} class="name-cell" onblur="updateData(${index}, 'name', this.innerText)">${item.name}</td>
+                    <td ${editableAttr} class="role-cell" onblur="updateData(${index}, 'role', this.innerText)">${item.role}</td>
+                    <td ${editableAttr} class="goal-cell" onblur="updateData(${index}, 'goal', this.innerText)">${item.goal}</td>
+                    <td ${editableAttr} onblur="updateData(${index}, 'note', this.innerText)">${item.note}</td>
+                    <td class="action-col">
+                        <div class="action-grid">
+                            <button class="action-btn" onclick="moveRow(${index}, -1)">▲</button>
+                            <button class="action-btn" onclick="moveRow(${index}, 1)">▼</button>
+                            <button class="action-btn" onclick="openUploadModal(${index})">换图</button>
+                            <button class="action-btn btn-danger" onclick="deleteRow(${index})">☠</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateData(index, field, value) {
+            if (npcData[index][field] !== value.trim()) {
+                npcData[index][field] = value.trim();
+                setUnsavedState(true);
+            }
+        }
+
+        function addNewRow() {
+            npcData.push({
+                img: 'https://i.ibb.co/mFr8QwJm/image.png', 
+                name: '未设定人物', 
+                role: '未知背景', 
+                goal: '未知动机', 
+                note: '暂未获取可靠情报。'
+            });
+            renderTable();
+            setUnsavedState(true);
+            
+            // 自动且平滑地平移容器滚动条至底部，保证编辑无阻碍
+            const container = document.querySelector('.table-container');
+            if (container) {
+                container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        function deleteRow(index) {
+            if(confirm("确定彻底粉碎并销毁该目标的所有档案吗？")) { npcData.splice(index, 1); renderTable(); setUnsavedState(true); }
+        }
+
+        function moveRow(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < npcData.length) {
+                [npcData[index], npcData[newIndex]] = [npcData[newIndex], npcData[index]];
+                renderTable();
+                setUnsavedState(true);
+            }
+        }
+
+        function openUploadModal(index) {
+            currentEditingIndex = index;
+            document.getElementById('urlInput').value = ''; // 清空上一次的输入
+            document.getElementById('uploadModal').style.display = 'flex';
+            // 打开弹窗后自动让输入框获取焦点，方便直接Ctrl+V
+            setTimeout(() => document.getElementById('urlInput').focus(), 100);
+        }
+        
+        function closeUploadModal() { document.getElementById('uploadModal').style.display = 'none'; }
+
+        function openNounModal() {
+            document.getElementById('nounTextarea').value = nounRecords;
+            document.getElementById('nounModal').style.display = 'flex';
+        }
+        function closeNounModal() {
+            document.getElementById('nounModal').style.display = 'none';
+        }
+        function saveNounRecords() {
+            const newValue = document.getElementById('nounTextarea').value;
+            if (nounRecords !== newValue) {
+                nounRecords = newValue;
+                setUnsavedState(true);
+            }
+            closeNounModal();
+        }
+
+        async function processImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        canvas.toBlob((blob) => {
+                            if (blob) {
+                                const processedFile = new File([blob], "upload.webp", { type: "image/webp" });
+                                resolve(processedFile);
+                            } else {
+                                reject(new Error("Canvas conversion failed"));
+                            }
+                        }, 'image/webp', 0.8);
+                    };
+                    img.onerror = reject;
+                };
+                reader.onerror = reject;
+            });
+        }
+
+        async function uploadFile(file) {
+            if (!file) return;
+            showStatus("正在处理并隐匿画像(压缩中)...");
+            closeUploadModal();
+            try {
+                const processedFile = await processImage(file);
+                const formData = new FormData();
+                formData.append("image", processedFile);
+                
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMG_BB_KEY}`, { method: "POST", body: formData });
+                const result = await res.json();
+                if (result.success) {
+                    npcData[currentEditingIndex].img = result.data.url;
+                    renderTable();
+                    setUnsavedState(true);
+                    showStatus("画像已附加完毕。");
+                }
+            } catch (err) { 
+                console.error(err);
+                showStatus("画像处理失败，可能遭到拦截。"); 
+            }
+        }
+
+        function submitUrl() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (url) {
+                npcData[currentEditingIndex].img = url;
+                renderTable(); setUnsavedState(true); closeUploadModal();
+            }
+        }
+
+        document.getElementById('fileInput').onchange = (e) => uploadFile(e.target.files[0]);
+
+        function zoomImg(src) {
+            document.getElementById('modalImg').src = src;
+            document.getElementById('zoomModal').style.display = 'flex';
+        }
+
+        function exportJSON() {
+            const payload = { npcs: npcData, nouns: nounRecords };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = `Eberron_East_Intel_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function importJSON(input) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.npcs) {
+                        npcData = data.npcs;
+                        nounRecords = data.nouns || "";
+                    } else {
+                        npcData = data;
+                        nounRecords = "";
+                    }
+                    renderTable(); setUnsavedState(true); showStatus("本地备份卷宗已覆盖。");
+                } catch (err) { alert("卷宗格式损毁！"); }
+            };
+            reader.readAsText(input.files[0]);
+        }
+
+        function showStatus(msg) { document.getElementById("status").innerText = msg; }
+    </script>
+</body>
+</html>
